@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mesa de Ayuda TI — IESTP Ramón Copaja</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --granate-oscuro: #3b131a;
+      --granate-base: #5c1d28;
+      --granate-suave: #7a2837;
+      --dorado: #d4af37;
+      --dorado-claro: #f3df9b;
+      --crema-fondo: #faf5ee;
+    }
+
+    body {
+      background-color: var(--crema-fondo);
+      background-image:
+        linear-gradient(135deg, rgba(250, 245, 238, 0.68) 0%, rgba(244, 235, 221, 0.76) 100%),
+        url("assets/IESTP.jpg");
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color: #26171a;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, var(--granate-oscuro) 0%, var(--granate-base) 100%);
+      border-bottom: 2px solid var(--dorado);
+    }
+
+    .texto-dorado {
+      color: var(--dorado-claro) !important;
+    }
+
+    .badge-dorado {
+      background-color: var(--dorado);
+      color: var(--granate-oscuro);
+      font-weight: 700;
+    }
+
+    .btn-dorado {
+      background: linear-gradient(135deg, #c9a227 0%, #e0be52 100%);
+      border: 1px solid #b8911b;
+      color: var(--granate-oscuro);
+      font-weight: 700;
+    }
+
+    .btn-dorado:hover {
+      background: linear-gradient(135deg, #b8911b 0%, #d4af37 100%);
+      color: var(--granate-oscuro);
+    }
+
+    .btn-granate {
+      background-color: var(--granate-base);
+      border-color: var(--granate-base);
+      color: #fff;
+    }
+
+    .btn-granate:hover {
+      background-color: var(--granate-oscuro);
+      border-color: var(--granate-oscuro);
+      color: var(--dorado-claro);
+    }
+
+    .btn-outline-granate {
+      border-color: var(--granate-base);
+      color: var(--granate-base);
+    }
+
+    .btn-outline-granate:hover {
+      background-color: var(--granate-base);
+      color: #fff;
+    }
+
+    .texto-granate {
+      color: var(--granate-base) !important;
+    }
+
+    .login-wrapper {
+      min-height: calc(100vh - 84px);
+      display: flex;
+      align-items: center;
+    }
+
+    .login-card {
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 16px;
+      box-shadow: 0 14px 34px rgba(59, 19, 26, .14);
+      overflow: hidden;
+    }
+
+    .login-banner {
+      background: linear-gradient(160deg, var(--granate-base) 0%, var(--granate-oscuro) 100%);
+      color: #fff;
+      border-right: 2px solid rgba(212, 175, 55, 0.45);
+    }
+
+    .kpi-card {
+      border: none;
+      border-radius: 14px;
+      transition: transform .15s;
+      background-color: rgba(255, 255, 255, 0.96);
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .card-modern {
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 14px;
+      box-shadow: 0 6px 18px rgba(59, 19, 26, .08);
+      background-color: rgba(255, 255, 255, 0.97);
+    }
+
+    .step-pill {
+      font-size: .75rem;
+      padding: .35rem .65rem;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+
+    .timeline-item {
+      border-left: 3px solid var(--granate-base);
+      padding-left: 14px;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .timeline-item::before {
+      content: "";
+      width: 11px;
+      height: 11px;
+      background: var(--dorado);
+      border: 2px solid var(--granate-base);
+      border-radius: 50%;
+      position: absolute;
+      left: -7px;
+      top: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra superior -->
+  <nav class="navbar navbar-dark topbar shadow-sm py-3">
+    <div class="container">
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-headset fs-3 texto-dorado"></i>
+        <div>
+          <span class="navbar-brand fw-bold mb-0 d-block">Mesa de Ayuda TI — Ramón Copaja</span>
+          <small class="texto-dorado opacity-75">Gestión de Servicios TI · IESTP "Ramón Copaja"</small>
+        </div>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <span id="estadoApi" class="badge bg-warning text-dark">Verificando servicio...</span>
+        <div id="infoUsuarioNav" class="d-none align-items-center gap-2">
+          <span class="badge bg-light text-dark px-3 py-2 border border-warning">
+            <i class="bi bi-person-badge me-1 texto-granate"></i>
+            <span id="navAlias"></span> · <strong class="texto-granate" id="navRol"></strong>
+          </span>
+          <button class="btn btn-outline-light btn-sm" onclick="cerrarSesion()">
+            <i class="bi bi-box-arrow-right me-1"></i> Cerrar sesión
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Pantalla de Inicio de Sesión Formal -->
+  <section id="vistaLogin" class="login-wrapper">
+    <div class="container py-4">
+      <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-7">
+          <div class="card login-card">
+            <div class="row g-0">
+              <!-- Columna institucional izquierda -->
+              <div class="col-md-5 login-banner p-4 d-flex flex-column justify-content-between">
+                <div>
+                  <span class="badge badge-dorado mb-3">SOPORTE TI</span>
+                  <h4 class="fw-bold mb-2 texto-dorado">Mesa de Ayuda Tecnológica</h4>
+                  <p class="small text-light opacity-75 mb-0">
+                    Plataforma centralizada para el registro, seguimiento y atención de incidencias informáticas.
+                  </p>
+                </div>
+                <div class="small text-light opacity-75 border-top border-warning border-opacity-50 pt-3 mt-4">
+                  <div class="fw-semibold texto-dorado">IESTP "Ramón Copaja"</div>
+                  <div>Unidad Didáctica: Gestión de Servicios TI</div>
+                </div>
+              </div>
+
+              <!-- Columna formulario derecha -->
+              <div class="col-md-7 bg-white p-4 p-md-5">
+                <h5 class="fw-bold texto-granate mb-1">Iniciar sesión</h5>
+                <p class="text-muted small mb-4">Ingrese sus credenciales institucionales</p>
+
+                <div id="errorLogin" class="alert alert-danger d-none py-2 small"></div>
+
+                <form id="formLogin" autocomplete="off">
+                  <div class="mb-3">
+                    <label class="form-label fw-semibold small">Usuario</label>
+                    <div class="input-group">
+                      <span class="input-group-text bg-light texto-granate"><i class="bi bi-person"></i></span>
+                      <input type="text" id="loginUser" class="form-control" placeholder="Ingrese su usuario" required />
+                    </div>
+                  </div>
+                  <div class="mb-4">
+                    <label class="form-label fw-semibold small">Contraseña</label>
+                    <div class="input-group">
+                      <span class="input-group-text bg-light texto-granate"><i class="bi bi-lock"></i></span>
+                      <input type="password" id="loginPass" class="form-control" placeholder="Ingrese su contraseña" required />
+                      <button class="btn btn-outline-secondary" type="button" id="togglePass" title="Mostrar u ocultar contraseña">
+                        <i class="bi bi-eye"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-dorado w-100 py-2">
+                    <i class="bi bi-box-arrow-in-right me-1"></i> Ingresar al sistema
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Panel Principal -->
+  <main id="vistaDashboard" class="container my-4 d-none">
+    <div id="alerta" class="alert d-none" role="alert"></div>
+
+    <!-- Tarjetas KPI de los 4 estados -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="card kpi-card shadow-sm p-3 border-start border-4 border-secondary">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="text-muted small fw-semibold">RECIBIDOS</div>
+              <div id="cntRecibido" class="fs-3 fw-bold text-secondary">0</div>
+            </div>
+            <i class="bi bi-inbox fs-2 text-secondary opacity-50"></i>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card kpi-card shadow-sm p-3 border-start border-4 border-info">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="text-muted small fw-semibold">REVISADOS</div>
+              <div id="cntRevisado" class="fs-3 fw-bold text-info">0</div>
+            </div>
+            <i class="bi bi-eye fs-2 text-info opacity-50"></i>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card kpi-card shadow-sm p-3 border-start border-4 border-warning">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="text-muted small fw-semibold">EN PROCESO</div>
+              <div id="cntProceso" class="fs-3 fw-bold text-warning">0</div>
+            </div>
+            <i class="bi bi-gear-wide-connected fs-2 text-warning opacity-50"></i>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card kpi-card shadow-sm p-3 border-start border-4 border-success">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="text-muted small fw-semibold">SOLUCIONADOS</div>
+              <div id="cntSolucionado" class="fs-3 fw-bold text-success">0</div>
+            </div>
+            <i class="bi bi-check-circle fs-2 text-success opacity-50"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Formulario de registro (visible para Solicitante y Administrador) -->
+      <div id="panelRegistro" class="col-lg-4">
+        <div class="card card-modern">
+          <div class="card-header bg-white fw-bold py-3 texto-granate">
+            <i class="bi bi-plus-circle me-1"></i> Registrar incidencia
+          </div>
+          <div class="card-body">
+            <form id="formTicket">
+              <div class="mb-2">
+                <label class="form-label small fw-semibold">Título del problema</label>
+                <input type="text" id="titulo" class="form-control" placeholder="Ej. Falla ficticia del proyector" required />
+              </div>
+              <div class="mb-2">
+                <label class="form-label small fw-semibold">Descripción detallada</label>
+                <textarea id="descripcion" class="form-control" rows="3" placeholder="Describa la incidencia presentada." required></textarea>
+              </div>
+              <div class="row g-2 mb-2">
+                <div class="col-6">
+                  <label class="form-label small fw-semibold">Categoría</label>
+                  <select id="categoria_id" class="form-select" required></select>
+                </div>
+                <div class="col-6">
+                  <label class="form-label small fw-semibold">Prioridad</label>
+                  <select id="prioridad" class="form-select" required>
+                    <option value="Baja">Baja</option>
+                    <option value="Media" selected>Media</option>
+                    <option value="Alta">Alta</option>
+                  </select>
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label small fw-semibold">Aula o laboratorio</label>
+                <input type="text" id="area_ubicacion" class="form-control" placeholder="Ej. Aula 102" required />
+              </div>
+              <button type="submit" class="btn btn-granate w-100 fw-semibold">
+                <i class="bi bi-send me-1"></i> Enviar ticket
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabla de tickets -->
+      <div id="panelTabla" class="col-lg-8">
+        <div class="card card-modern">
+          <div class="card-header bg-white py-3">
+            <div class="row g-2 align-items-center">
+              <div class="col-md-4 fw-bold texto-granate">
+                <i class="bi bi-list-check me-1"></i> Bandeja de tickets
+              </div>
+              <div class="col-md-4">
+                <input type="text" id="buscarTexto" class="form-control form-control-sm" placeholder="Buscar código, título o aula..." />
+              </div>
+              <div class="col-md-2">
+                <select id="filtroEstado" class="form-select form-select-sm">
+                  <option value="">Estado</option>
+                  <option value="Recibido">Recibido</option>
+                  <option value="Revisado">Revisado</option>
+                  <option value="En proceso">En proceso</option>
+                  <option value="Solucionado">Solucionado</option>
+                </select>
+              </div>
+              <div class="col-md-2">
+                <select id="filtroCategoria" class="form-select form-select-sm">
+                  <option value="">Categoría</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Código</th>
+                  <th>Incidencia</th>
+                  <th>Prioridad</th>
+                  <th>Estado</th>
+                  <th class="text-end">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tablaTickets"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal Detalle e Historial -->
+  <div class="modal fade" id="modalDetalle" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header bg-light">
+          <h5 class="modal-title fw-bold texto-granate" id="detalleTitulo">Detalle del Ticket</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="detalleCuerpo"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Gestión de Estado (Solo Técnico / Administrador) -->
+  <div class="modal fade" id="modalEstado" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header topbar text-white">
+          <h5 class="modal-title fw-bold texto-dorado"><i class="bi bi-arrow-repeat me-1"></i> Actualizar atención del ticket</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="formEstado">
+          <div class="modal-body">
+            <input type="hidden" id="editTicketId" />
+            <p class="small text-muted mb-2">Ticket: <strong class="texto-granate" id="editTicketCodigo"></strong></p>
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Nuevo estado de atención</label>
+              <select id="editNuevoEstado" class="form-select" required>
+                <option value="Recibido">1. Recibido</option>
+                <option value="Revisado">2. Revisado</option>
+                <option value="En proceso">3. En proceso</option>
+                <option value="Solucionado">4. Solucionado</option>
+              </select>
+            </div>
+            <div class="mb-2">
+              <label class="form-label fw-semibold small">Nota técnica / observación</label>
+              <textarea id="editNota" class="form-control" rows="3" placeholder="Registre el diagnóstico o acción realizada." required></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-dorado">Guardar avance</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const API_URL = "http://127.0.0.1:5000/api";
+    let usuarioActual = null;
+
+    document.getElementById("togglePass").addEventListener("click", () => {
+      const input = document.getElementById("loginPass");
+      const icon = document.querySelector("#togglePass i");
+      if (input.type === "password") {
+        input.type = "text";
+        icon.className = "bi bi-eye-slash";
+      } else {
+        input.type = "password";
+        icon.className = "bi bi-eye";
+      }
+    });
+
+    function badgeEstado(estado) {
+      const mapa = {
+        "Recibido": "bg-secondary",
+        "Revisado": "bg-info text-dark",
+        "En proceso": "bg-warning text-dark",
+        "Solucionado": "bg-success"
+      };
+      return `<span class="badge ${mapa[estado] || 'bg-secondary'} step-pill">${estado}</span>`;
+    }
+
+    function badgePrioridad(p) {
+      const mapa = { "Alta": "danger", "Media": "warning text-dark", "Baja": "secondary" };
+      return `<span class="badge bg-${mapa[p] || 'secondary'}">${p}</span>`;
+    }
+
+    function mostrarAlerta(mensaje, tipo = "success") {
+      const alerta = document.getElementById("alerta");
+      alerta.className = `alert alert-${tipo}`;
+      alerta.textContent = mensaje;
+      alerta.classList.remove("d-none");
+      setTimeout(() => alerta.classList.add("d-none"), 4000);
+    }
+
+    async function verificarSalud() {
+      const badge = document.getElementById("estadoApi");
+      try {
+        const res = await fetch(`${API_URL}/health`);
+        if (res.ok) {
+          badge.className = "badge bg-success";
+          badge.textContent = "Servicio activo";
+          return;
+        }
+      } catch (_) {}
+      badge.className = "badge bg-danger";
+      badge.textContent = "Servicio sin conexión";
+    }
+
+    document.getElementById("formLogin").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errDiv = document.getElementById("errorLogin");
+      errDiv.classList.add("d-none");
+
+      const usuario_login = document.getElementById("loginUser").value.trim();
+      const clave = document.getElementById("loginPass").value.trim();
+
+      try {
+        const res = await fetch(`${API_URL}/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ usuario_login, clave })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errDiv.textContent = data.error || "Usuario o contraseña incorrectos";
+          errDiv.classList.remove("d-none");
+          return;
+        }
+        usuarioActual = data.usuario;
+        document.getElementById("formLogin").reset();
+        configurarInterfazPorRol();
+      } catch (_) {
+        errDiv.textContent = "No se pudo conectar con el servidor de autenticación.";
+        errDiv.classList.remove("d-none");
+      }
+    });
+
+    function cerrarSesion() {
+      usuarioActual = null;
+      document.getElementById("vistaDashboard").classList.add("d-none");
+      document.getElementById("infoUsuarioNav").classList.add("d-none");
+      document.getElementById("vistaLogin").classList.remove("d-none");
+    }
+
+    function configurarInterfazPorRol() {
+      document.getElementById("vistaLogin").classList.add("d-none");
+      document.getElementById("vistaDashboard").classList.remove("d-none");
+      const navInfo = document.getElementById("infoUsuarioNav");
+      navInfo.classList.remove("d-none");
+      navInfo.classList.add("d-flex");
+
+      document.getElementById("navAlias").textContent = usuarioActual.alias;
+      document.getElementById("navRol").textContent = usuarioActual.rol;
+
+      const panelReg = document.getElementById("panelRegistro");
+      const panelTab = document.getElementById("panelTabla");
+
+      if (usuarioActual.rol === "Tecnico") {
+        panelReg.classList.add("d-none");
+        panelTab.className = "col-12";
+      } else {
+        panelReg.classList.remove("d-none");
+        panelTab.className = "col-lg-8";
+      }
+
+      cargarCategorias();
+      cargarTickets();
+    }
+
+    async function cargarCategorias() {
+      const res = await fetch(`${API_URL}/categorias`);
+      if (!res.ok) return;
+      const cats = await res.json();
+      document.getElementById("categoria_id").innerHTML = cats.map(c => `<option value="${c.id}">${c.nombre}</option>`).join("");
+      document.getElementById("filtroCategoria").innerHTML = `<option value="">Todas</option>` + cats.map(c => `<option value="${c.id}">${c.nombre}</option>`).join("");
+    }
+
+    async function cargarTickets() {
+      if (!usuarioActual) return;
+      const params = new URLSearchParams({
+        rol: usuarioActual.rol,
+        usuario_id: usuarioActual.id
+      });
+      const q = document.getElementById("buscarTexto").value.trim();
+      const estado = document.getElementById("filtroEstado").value;
+      const categoria = document.getElementById("filtroCategoria").value;
+
+      if (q) params.append("q", q);
+      if (estado) params.append("estado", estado);
+      if (categoria) params.append("categoria", categoria);
+
+      const res = await fetch(`${API_URL}/tickets?${params.toString()}`);
+      const tickets = await res.json();
+
+      document.getElementById("cntRecibido").textContent = tickets.filter(t => t.estado === "Recibido").length;
+      document.getElementById("cntRevisado").textContent = tickets.filter(t => t.estado === "Revisado").length;
+      document.getElementById("cntProceso").textContent = tickets.filter(t => t.estado === "En proceso").length;
+      document.getElementById("cntSolucionado").textContent = tickets.filter(t => t.estado === "Solucionado").length;
+
+      const puedeAtender = usuarioActual.rol === "Tecnico" || usuarioActual.rol === "Administrador";
+      const tbody = document.getElementById("tablaTickets");
+
+      if (tickets.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-4">No hay tickets registrados</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = tickets.map(t => `
+        <tr>
+          <td class="fw-bold texto-granate">${t.codigo}</td>
+          <td>
+            <div class="fw-semibold">${t.titulo}</div>
+            <small class="text-muted">${t.categoria} · ${t.area_ubicacion} · ${t.solicitante_alias}</small>
+          </td>
+          <td>${badgePrioridad(t.prioridad)}</td>
+          <td>${badgeEstado(t.estado)}</td>
+          <td class="text-end">
+            <button class="btn btn-sm btn-outline-granate me-1" onclick="verDetalle(${t.id})" title="Ver historial">
+              <i class="bi bi-eye"></i> Ver
+            </button>
+            ${puedeAtender ? `
+              <button class="btn btn-sm btn-dorado" onclick="abrirModalEstado(${t.id}, '${t.codigo}', '${t.estado}')">
+                <i class="bi bi-pencil-square"></i> Atender
+              </button>
+            ` : ""}
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    document.getElementById("formTicket").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        titulo: document.getElementById("titulo").value,
+        descripcion: document.getElementById("descripcion").value,
+        categoria_id: document.getElementById("categoria_id").value,
+        prioridad: document.getElementById("prioridad").value,
+        solicitante_id: usuarioActual.id,
+        area_ubicacion: document.getElementById("area_ubicacion").value
+      };
+      const res = await fetch(`${API_URL}/tickets`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (res.ok) {
+        mostrarAlerta(`Ticket ${data.codigo} registrado con estado "Recibido".`);
+        e.target.reset();
+        cargarTickets();
+      } else {
+        mostrarAlerta(data.error || "Error al registrar", "danger");
+      }
+    });
+
+    function abrirModalEstado(id, codigo, estadoActual) {
+      document.getElementById("editTicketId").value = id;
+      document.getElementById("editTicketCodigo").textContent = codigo;
+      document.getElementById("editNuevoEstado").value = estadoActual;
+      document.getElementById("editNota").value = "";
+      new bootstrap.Modal(document.getElementById("modalEstado")).show();
+    }
+
+    document.getElementById("formEstado").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("editTicketId").value;
+      const payload = {
+        estado: document.getElementById("editNuevoEstado").value,
+        nota_seguimiento: document.getElementById("editNota").value,
+        rol: usuarioActual.rol,
+        responsable_alias: usuarioActual.alias
+      };
+      const res = await fetch(`${API_URL}/tickets/${id}/estado`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (res.ok) {
+        bootstrap.Modal.getInstance(document.getElementById("modalEstado")).hide();
+        mostrarAlerta(`Ticket actualizado a "${payload.estado}".`);
+        cargarTickets();
+      } else {
+        mostrarAlerta(data.error || "No se pudo actualizar", "danger");
+      }
+    });
+
+    async function verDetalle(id) {
+      const res = await fetch(`${API_URL}/tickets/${id}`);
+      const t = await res.json();
+      if (!res.ok) return;
+
+      const pasos = ["Recibido", "Revisado", "En proceso", "Solucionado"];
+      const idxActual = pasos.indexOf(t.estado);
+      const barraHtml = pasos.map((p, i) => `
+        <span class="badge ${i <= idxActual ? 'badge-dorado' : 'bg-light text-muted border'} me-1">
+          ${i + 1}. ${p}
+        </span>
+      `).join("");
+
+      const histHtml = (t.historial || []).map(h => `
+        <div class="timeline-item">
+          <div class="small fw-bold">${h.estado_anterior ? h.estado_anterior + " → " : ""}${h.estado_nuevo} <span class="text-muted fw-normal">(${h.registrado_en})</span></div>
+          <div class="small">${h.nota_seguimiento}</div>
+          <div class="text-muted" style="font-size: .75rem;">Por: ${h.responsable_alias}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("detalleTitulo").textContent = `${t.codigo} — ${t.titulo}`;
+      document.getElementById("detalleCuerpo").innerHTML = `
+        <div class="mb-3">${barraHtml}</div>
+        <div class="row small mb-2">
+          <div class="col-6"><strong>Solicitante:</strong> ${t.solicitante_alias}</div>
+          <div class="col-6"><strong>Ubicación:</strong> ${t.area_ubicacion}</div>
+          <div class="col-6"><strong>Categoría:</strong> ${t.categoria}</div>
+          <div class="col-6"><strong>Atendido por:</strong> ${t.tecnico_asignado}</div>
+        </div>
+        <div class="bg-light p-3 rounded mb-3 small">${t.descripcion}</div>
+        <h6 class="fw-bold mb-3 texto-granate"><i class="bi bi-clock-history me-1"></i> Trazabilidad del ticket</h6>
+        ${histHtml}
+      `;
+      new bootstrap.Modal(document.getElementById("modalDetalle")).show();
+    }
+
+    ["buscarTexto", "filtroEstado", "filtroCategoria"].forEach(id => {
+      document.getElementById(id).addEventListener("input", cargarTickets);
+      document.getElementById(id).addEventListener("change", cargarTickets);
+    });
+
+    verificarSalud();
+  </script>
+</body>
+</html>
